@@ -1,4 +1,4 @@
-# 🧩 ENIGMA — 3 Level Teka-Teki Web
+# 🧩 ENIGMA — 3 Level Teka-Teki Web (Refactored)
 
 > *Tiga level teka-teki yang akan menguji logika, intuisi, dan kesabaran kamu. Mungkin.*
 
@@ -8,11 +8,11 @@
 
 | Teknologi | Keterangan |
 |-----------|------------|
-| HTML5 | Struktur single-file |
-| CSS3 | Animasi, glassmorphism, layout |
-| Vanilla JavaScript | Logika game, drag & drop, event handling |
-| Font Awesome 6.5 | Semua ikon via CDN |
-| Google Fonts | Syne · Cabinet Grotesk · DM Mono |
+| HTML5 | Struktur (index.html) |
+| CSS3 | Minimal modern theme (style.css) |
+| Vanilla JS | Game logic w/ btoa encoding (script.js) |
+| FontAwesome JS 6 | Icons via JS CDN |
+| System fonts | No external fonts |
 
 ---
 
