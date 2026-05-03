@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ENIGMA | Level Teka-Teki</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Cabinet+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<style>
+  /* ============================================================
+     ROOT & RESET
+  ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0b0d11;
+    --surface:   #13161e;
+    --surface2:  #1c2030;
+    --border:    #272b3a;
+    --accent:    #c8f04a;
+    --accent2:   #4af0c8;
+    --accent3:   #f04a8a;
+    --text:      #e8eaf0;
+    --muted:     #5a6070;
+    --muted2:    #8890a0;
+    --danger:    #f04a4a;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'Cabinet Grotesk', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --r:         12px;
+    --r2:        20px;
+    --shadow:    0 8px 48px rgba(0,0,0,.55);
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    overflow: hidden;
+  }
+
+  /* noise overlay */
+  body::before {
+    content:'';
+    position:fixed;
+    inset:0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events:none;
+    z-index:9999;
+    opacity:.4;
+  }
+
+  /* ============================================================
+     SCREENS
+  ============================================================ */
+  .screen {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .45s ease, transform .45s ease;
+    transform: translateY(18px);
+  }
+  .screen.active {
+    opacity: 1;
+    pointer-events: all;
+    transform: translateY(0);
+  }
+
+  /* ============================================================
+     INTRO SCREEN
+  ============================================================ */
+  #screen-intro {
+    gap: 32px;
+    text-align: center;
+  }
+  .intro-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 6px 16px;
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    color: var(--muted2);
+    letter-spacing: .08em;
+  }
+  .intro-badge i { color: var(--accent); font-size: .7rem; }
+  .intro-title {
+    font-family: var(--font-head);
+    font-size: clamp(3rem, 8vw, 6rem);
+    font-weight: 800;
+    line-height: .9;
+    letter-spacing: -.04em;
+    background: linear-gradient(135deg, var(--text) 40%, var(--muted2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .intro-title span {
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .intro-sub {
+    font-size: 1.05rem;
+    color: var(--muted2);
+    max-width: 380px;
+    line-height: 1.6;
+  }
+  .intro-levels {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .level-chip {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 18px;
+    font-size: .85rem;
+    font-family: var(--font-mono);
+    color: var(--muted2);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .level-chip i { color: var(--accent); }
+
+  /* ============================================================
+     BUTTONS
+  ============================================================ */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    border: none;
+    border-radius: var(--r);
+    padding: 14px 28px;
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all .2s ease;
+    letter-spacing: -.01em;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,.08);
+    opacity: 0;
+    transition: opacity .15s;
+  }
+  .btn:hover::after { opacity: 1; }
+  .btn:active { transform: scale(.97); }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #0b0d11;
+  }
+  .btn-secondary {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .btn-danger {
+    background: var(--danger);
+    color: #fff;
+  }
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted2);
+    border: 1px solid var(--border);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--muted2); }
+  .btn-sm { padding: 8px 16px; font-size: .85rem; }
+  .btn-lg { padding: 18px 36px; font-size: 1.1rem; }
+
+  /* ============================================================
+     LEVEL HEADER
+  ============================================================ */
+  .level-header {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11,13,17,.85);
+    backdrop-filter: blur(20px);
+    z-index: 100;
+  }
+  .level-label {
+    font-family: var(--font-mono);
+    font-size: .75rem;
+    color: var(--muted);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+  }
+  .level-name {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .progress-dots {
+    display: flex;
+    gap: 6px;
+  }
+  .progress-dots span {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .3s;
+  }
+  .progress-dots span.done { background: var(--accent); }
+  .progress-dots span.active { background: var(--accent2); }
+
+  /* ============================================================
+     CARD BASE
+  ============================================================ */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    padding: 36px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 560px;
+  }
+
+  /* ============================================================
+     LEVEL 1 — ABSURD RIDDLES
+  ============================================================ */
+  #screen-l1 {
+    padding-top: 90px;
+  }
+  .riddle-num {
+    font-family: var(--font-mono);
+    font-size: .72rem;
+    color: var(--muted);
+    letter-spacing: .1em;
+    margin-bottom: 16px;
+  }
+  .riddle-icon-wrap {
+    width: 64px; height: 64px;
+    border-radius: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 1.6rem;
+    color: var(--accent);
+  }
+  .riddle-q {
+    font-family: var(--font-head);
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.4;
+    margin-bottom: 28px;
+  }
+  .riddle-input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .riddle-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 12px 16px;
+    font-family: var(--font-body);
+    font-size: .95rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color .2s;
+  }
+  .riddle-input:focus { border-color: var(--accent2); }
+  .riddle-input.wrong { border-color: var(--danger); animation: shake .3s; }
+  .riddle-input.correct { border-color: var(--accent); }
+
+  @keyframes shake {
+    0%,100%{ transform:translateX(0) }
+    25%{ transform:translateX(-6px) }
+    75%{ transform:translateX(6px) }
+  }
+
+  .clue-area {
+    margin-top: 16px;
+  }
+  .clue-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .clue-dots {
+    display: flex;
+    gap: 5px;
+  }
+  .clue-dots span {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--border);
+    transition: background .25s;
+  }
+  .clue-dots span.used { background: var(--accent3); }
+  .clue-text {
+    background: var(--surface2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 var(--r) var(--r) 0;
+    padding: 12px 16px;
+    font-size: .88rem;
+    color: var(--muted2);
+    font-family: var(--font-mono);
+    line-height: 1.5;
+    display: none;
+    animation: fadeUp .3s ease;
+  }
+  .clue-text.show { display: block; }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(8px) }
+    to   { opacity:1; transform:translateY(0) }
+  }
+
+  /* feedback toast */
+  .toast {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 100px;
+    padding: 10px 24px;
+    font-size: .88rem;
+    font-family: var(--font-mono);
+    color: var(--text);
+    opacity: 0;
+    pointer-events: none;
+    transition: all .3s;
+    z-index: 500;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+  .toast.success { border-color: var(--accent); color: var(--accent); }
+  .toast.error   { border-color: var(--danger); color: var(--danger); }
+  .toast.info    { border-color: var(--accent2); color: var(--accent2); }
+
+  /* ============================================================
+     TRANSITION SCREEN
+  ============================================================ */
+  #screen-transition {
+    gap: 24px;
+    text-align: center;
+  }
+  .trans-icon {
+    width: 80px; height: 80px;
+    border-radius: 20px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    margin: 0 auto;
+  }
+  .trans-title {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1.1;
+  }
+  .trans-sub {
+    font-family: var(--font-mono);
+    font-size: .88rem;
+    color: var(--muted2);
+    max-width: 360px;
+  }
+  /* fail taunt */
+  .taunt-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 16px 20px;
+    font-size: .9rem;
+    color: var(--muted2);
+    font-family: var(--font-mono);
+    max-width: 400px;
+    text-align: left;
+    position: relative;
+  }
+  .taunt-box::before {
+    content: '// taunt';
+    display: block;
+    font-size: .68rem;
+    color: var(--muted);
+    margin-bottom: 6px;
+    letter-spacing: .06em;
+  }
+
+  /* ============================================================
+     LEVEL 2 — SVG CONNECT
+  ============================================================ */
+  #screen-l2 {
+    padding-top: 90px;
+  }
+  .connect-stage {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    height: 420px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+  }
+  .connect-stage svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .connect-stage svg path, .connect-stage svg line {
+    pointer-events: none;
+  }
+  .node {
+    position: absolute;
+    width: 54px; height: 54px;
+    border-radius: 12px;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: grab;
+    font-size: 1.2rem;
+    color: var(--accent2);
+    z-index: 5;
+    user-select: none;
+    transition: border-color .2s, transform .15s;
+  }
+  .node:hover { border-color: var(--accent2); transform: scale(1.08); }
+  .node.dragging { cursor: grabbing; border-color: var(--accent); z-index: 10; }
+  .node.connected { border-color: var(--accent); color: var(--accent); }
+  .node.source { cursor: crosshair; }
+
+  .target-zone {
+    position: absolute;
+    width: 54px; height: 54px;
+    border-radius: 12px;
+    border: 2px dashed var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--muted);
+    z-index: 3;
+    transition: border-color .2s, color .2s;
+  }
+  .target-zone.highlight { border-color: var(--accent2); color: var(--accent2); }
+  .target-zone.connected { border-color: var(--accent); color: var(--accent); background: rgba(200,240,74,.06); }
+
+  /* obstacle blocks */
+  .obstacle {
+    position: absolute;
+    background: rgba(255,255,255,.03);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    font-size: .7rem;
+    font-family: var(--font-mono);
+    letter-spacing: .05em;
+    z-index: 4;
+  }
+
+  /* portal */
+  .portal {
+    position: absolute;
+    width: 54px; height: 54px;
+    border-radius: 50%;
+    border: 2px solid var(--accent2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent2);
+    font-size: 1.1rem;
+    z-index: 4;
+    animation: portalPulse 2s ease-in-out infinite;
+    cursor: default;
+  }
+  @keyframes portalPulse {
+    0%,100%{ box-shadow: 0 0 0 0 rgba(74,240,200,.3) }
+    50%{ box-shadow: 0 0 0 12px rgba(74,240,200,0) }
+  }
+
+  .connect-title {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .connect-hint {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  /* ============================================================
+     LEVEL 3 — ELUSIVE BUTTON
+  ============================================================ */
+  #screen-l3 {
+    padding-top: 90px;
+  }
+  .elusive-stage {
+    position: relative;
+    width: 100%;
+    max-width: 580px;
+    height: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r2);
+    overflow: hidden;
+    cursor: default;
+  }
+  .elusive-title-text {
+    font-family: var(--font-head);
+    font-size: 1.1rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .elusive-hint {
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    color: var(--muted);
+    margin-bottom: 16px;
+  }
+
+  .run-btn {
+    position: absolute;
+    padding: 10px 22px;
+    background: var(--accent);
+    color: #0b0d11;
+    border: none;
+    border-radius: 10px;
+    font-family: var(--font-head);
+    font-weight: 700;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: background .15s;
+    z-index: 10;
+  }
+  .run-btn:hover { background: #d4f55a; }
+
+  .decoy-btn {
+    position: absolute;
+    padding: 10px 22px;
+    background: var(--surface2);
+    color: var(--muted2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: var(--font-head);
+    font-weight: 600;
+    font-size: .95rem;
+    cursor: pointer;
+    transition: all .15s;
+    z-index: 10;
+  }
+  .decoy-btn:hover { border-color: var(--muted2); color: var(--text); }
+
+  .bg-trigger {
+    position: absolute;
+    width: 44px; height: 44px;
+    border-radius: 10px;
+    background: rgba(255,255,255,.018);
+    border: 1px solid rgba(255,255,255,.04);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: .9rem;
+    transition: all .2s;
+    z-index: 5;
+  }
+  .bg-trigger:hover {
+    background: rgba(200,240,74,.06);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* l3 key combo indicator */
+  .combo-indicator {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    display: flex;
+    gap: 6px;
+    z-index: 20;
+  }
+  .combo-key {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 4px 8px;
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    color: var(--muted);
+    transition: all .2s;
+  }
+  .combo-key.pressed {
+    background: var(--accent);
+    color: #0b0d11;
+    border-color: var(--accent);
+  }
+
+  /* ============================================================
+     ENDING SCREEN
+  ============================================================ */
+  #screen-end {
+    gap: 0;
+    text-align: center;
+    overflow: auto;
+    padding: 80px 24px 40px;
+  }
+
+  .end-confetti-wrap {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 50;
+    overflow: hidden;
+  }
+  .confetti-piece {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    top: -20px;
+    animation: confettiFall linear forwards;
+    border-radius: 2px;
+  }
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  .end-crown {
+    font-size: 3.5rem;
+    margin-bottom: 24px;
+    animation: crownBounce .6s ease;
+    display: block;
+  }
+  @keyframes crownBounce {
+    0%{ transform: scale(0) rotate(-20deg) }
+    60%{ transform: scale(1.25) rotate(5deg) }
+    100%{ transform: scale(1) rotate(0) }
+  }
+  .end-title {
+    font-family: var(--font-head);
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    font-weight: 800;
+    line-height: .95;
+    letter-spacing: -.04em;
+    margin-bottom: 16px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2), var(--accent3));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: titleReveal .8s ease .2s both;
+  }
+  @keyframes titleReveal {
+    from { opacity:0; transform:translateY(24px) }
+    to   { opacity:1; transform:translateY(0) }
+  }
+  .end-sub {
+    font-size: 1.05rem;
+    color: var(--muted2);
+    margin-bottom: 32px;
+    animation: titleReveal .8s ease .35s both;
+    max-width: 420px;
+    margin-left: auto;
+    margin-right: auto;
+    line-height: 1.6;
+  }
+  .end-stats {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+    animation: titleReveal .8s ease .5s both;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r);
+    padding: 18px 24px;
+    min-width: 120px;
+  }
+  .stat-num {
+    font-family: var(--font-head);
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--accent);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-label {
+    font-family: var(--font-mono);
+    font-size: .7rem;
+    color: var(--muted);
+    letter-spacing: .08em;
+  }
+  .end-quote {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--accent);
+    border-radius: var(--r);
+    padding: 20px 24px;
+    max-width: 480px;
+    margin: 0 auto 32px;
+    font-family: var(--font-mono);
+    font-size: .9rem;
+    color: var(--muted2);
+    line-height: 1.6;
+    text-align: left;
+    animation: titleReveal .8s ease .65s both;
+  }
+  .end-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    animation: titleReveal .8s ease .8s both;
+  }
+
+  /* ============================================================
+     MISC UTILITIES
+  ============================================================ */
+  .hidden { display: none !important; }
+  .flex-col { flex-direction: column; }
+  .gap-12 { gap: 12px; }
+  .mt-16 { margin-top: 16px; }
+
+  /* grid pattern bg accent */
+  .grid-bg {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* glow blob */
+  .glow-blob {
+    position: fixed;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: .07;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .blob-1 { background: var(--accent); top: -100px; left: -100px; }
+  .blob-2 { background: var(--accent2); bottom: -100px; right: -100px; }
+
+  /* pulse ring for success */
+  @keyframes pulseRing {
+    0% { box-shadow: 0 0 0 0 rgba(200,240,74,.4) }
+    100% { box-shadow: 0 0 0 24px rgba(200,240,74,0) }
+  }
+  .pulse { animation: pulseRing .6s ease-out; }
+
+  /* l2 instruction overlay */
+  .connect-instruction {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: .78rem;
+    color: var(--muted);
+    margin-top: 12px;
+  }
+  .connect-instruction i { color: var(--accent2); }
+
+  /* wire animation */
+  .wire-path {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2.5;
+    stroke-dasharray: 8 4;
+    animation: wireDash 1s linear infinite;
+  }
+  .wire-path.connected {
+    stroke: var(--accent);
+    animation: none;
+    stroke-dasharray: none;
+  }
+  @keyframes wireDash {
+    to { stroke-dashoffset: -24; }
+  }
+
+  /* L3 bg ripple */
+  .ripple-effect {
+    position: absolute;
+    border-radius: 50%;
+    background: rgba(200,240,74,.15);
+    animation: ripple .5s ease-out forwards;
+    pointer-events: none;
+    z-index: 100;
+  }
+  @keyframes ripple {
+    from { width:0;height:0;opacity:1; }
+    to { width:120px;height:120px;margin:-60px;opacity:0; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+<div class="glow-blob blob-1"></div>
+<div class="glow-blob blob-2"></div>
+<div class="toast" id="toast"></div>
+
+<!-- ============================================================
+     INTRO SCREEN
+============================================================ -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-badge"><i class="fa-solid fa-microchip"></i> ENIGMA PUZZLE v1.0</div>
+  <h1 class="intro-title">ENIG<span>MA</span></h1>
+  <p class="intro-sub">Tiga level teka-teki yang akan menguji logika, intuisi, dan kesabaran kamu. Mungkin.</p>
+  <div class="intro-levels">
+    <div class="level-chip"><i class="fa-solid fa-brain"></i> L1 — Tebak Absurd</div>
+    <div class="level-chip"><i class="fa-solid fa-bezier-curve"></i> L2 — Koneksi Visual</div>
+    <div class="level-chip"><i class="fa-solid fa-ghost"></i> L3 — Tombol Kabur</div>
+  </div>
+  <button class="btn btn-primary btn-lg" onclick="startGame()">
+    <i class="fa-solid fa-play"></i> Mulai Tantangan
+  </button>
+</div>
+
+<!-- ============================================================
+     LEVEL 1 SCREEN
+============================================================ -->
+<div class="screen" id="screen-l1">
+  <div class="level-header">
+    <div>
+      <div class="level-label">Level 01</div>
+      <div class="level-name">Tebak-Tebakan Absurd</div>
+    </div>
+    <div class="progress-dots" id="dots-l1">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="card" id="riddle-card">
+    <div class="riddle-num" id="riddle-num">SOAL 1 / 3</div>
+    <div class="riddle-icon-wrap" id="riddle-icon"><i class="fa-solid fa-flask"></i></div>
+    <div class="riddle-q" id="riddle-q">Loading...</div>
+    <div class="riddle-input-row">
+      <input type="text" class="riddle-input" id="riddle-input" placeholder="Jawaban kamu..." autocomplete="off" onkeydown="if(event.key==='Enter')checkRiddle()">
+      <button class="btn btn-primary" onclick="checkRiddle()"><i class="fa-solid fa-arrow-right"></i></button>
+    </div>
+    <div class="clue-area">
+      <div class="clue-bar">
+        <button class="btn btn-ghost btn-sm" onclick="showClue()"><i class="fa-solid fa-lightbulb"></i> Clue</button>
+        <div class="clue-dots" id="clue-dots">
+          <span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+      <div class="clue-text" id="clue-text"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     TRANSITION SCREEN
+============================================================ -->
+<div class="screen" id="screen-transition">
+  <div class="trans-icon" id="trans-icon"><i class="fa-solid fa-check" id="trans-icon-i"></i></div>
+  <div class="trans-title" id="trans-title">Level 1 Selesai!</div>
+  <div class="trans-sub" id="trans-sub">Siap lanjut ke tantangan berikutnya?</div>
+  <div class="taunt-box hidden" id="taunt-box"></div>
+  <button class="btn btn-primary" id="trans-btn" onclick="proceedTransition()">
+    <i class="fa-solid fa-forward"></i> <span id="trans-btn-label">Lanjut</span>
+  </button>
+</div>
+
+<!-- ============================================================
+     LEVEL 2 SCREEN
+============================================================ -->
+<div class="screen" id="screen-l2">
+  <div class="level-header">
+    <div>
+      <div class="level-label">Level 02</div>
+      <div class="level-name">Koneksi Non-Linear</div>
+    </div>
+    <div class="progress-dots" id="dots-l2">
+      <span></span><span></span>
+    </div>
+  </div>
+
+  <div style="text-align:center; width:100%; max-width:620px;">
+    <div class="connect-title" id="l2-title">Soal 1: Sambungkan Kabel</div>
+    <div class="connect-hint" id="l2-hint">Drag node <span style="color:var(--accent2)">BIRU</span> ke node target. Tapi... ada yang aneh.</div>
+    <div class="connect-stage" id="l2-stage">
+      <svg id="l2-svg" viewBox="0 0 620 420" preserveAspectRatio="none"></svg>
+    </div>
+    <div class="connect-instruction">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="l2-instruction">Temukan cara untuk menghubungkan kedua titik.</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     LEVEL 3 SCREEN
+============================================================ -->
+<div class="screen" id="screen-l3">
+  <div class="level-header">
+    <div>
+      <div class="level-label">Level 03</div>
+      <div class="level-name">Tombol yang Kabur</div>
+    </div>
+    <div class="progress-dots" id="dots-l3">
+      <span></span><span></span>
+    </div>
+  </div>
+
+  <div style="text-align:center; width:100%; max-width:580px;">
+    <div class="elusive-title-text" id="l3-title">Soal 1</div>
+    <div class="elusive-hint" id="l3-hint">Klik tombol yang benar untuk konfirmasi.</div>
+    <div class="elusive-stage" id="l3-stage"></div>
+    <div class="connect-instruction mt-16">
+      <i class="fa-solid fa-circle-info"></i>
+      <span id="l3-instruction">Mungkin ada cara lain...</span>
+    </div>
+  </div>
+</div>
+
+<!-- ============================================================
+     END SCREEN
+============================================================ -->
+<div class="screen" id="screen-end">
+  <div class="end-confetti-wrap" id="confetti-wrap"></div>
+  <span class="end-crown"><i class="fa-solid fa-trophy" style="color:var(--accent)"></i></span>
+  <h1 class="end-title">LUAR BIASA!</h1>
+  <p class="end-sub">Kamu benar-benar berhasil menyelesaikan semua level ENIGMA. Otak kamu tidak se-decor ruangan IKEA yang mainstream.</p>
+  <div class="end-stats">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-clues">0</div>
+      <div class="stat-label">CLUE DIPAKAI</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-attempts">0</div>
+      <div class="stat-label">PERCOBAAN GAGAL</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num">3</div>
+      <div class="stat-label">LEVEL SELESAI</div>
+    </div>
+  </div>
+  <div class="end-quote">
+    <i class="fa-solid fa-quote-left" style="color:var(--accent);margin-right:8px;"></i>
+    Pemain yang berhasil menyelesaikan ENIGMA adalah bukti nyata bahwa evolusi manusia belum berhenti. Selamat, kamu lolos seleksi alam digital.
+    <i class="fa-solid fa-quote-right" style="color:var(--accent);margin-left:8px;"></i>
+  </div>
+  <div class="end-actions">
+    <button class="btn btn-primary btn-lg" onclick="restartGame()">
+      <i class="fa-solid fa-rotate-left"></i> Main Lagi
+    </button>
+    <button class="btn btn-secondary" onclick="shareScore()">
+      <i class="fa-solid fa-share-nodes"></i> Share
+    </button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   GAME STATE
+============================================================ */
+const G = {
+  screen: 'intro',
+  riddleIdx: 0,
+  clueUsed: 0,
+  totalClues: 0,
+  totalAttempts: 0,
+  l2Idx: 0,
+  l3Idx: 0,
+  transTarget: null,
+  transSuccess: false,
+};
+
+/* ============================================================
+   XOR ENCODE / DECODE
+   Jawaban tidak disimpan sebagai string biasa.
+   Key: 0x4E (78)
+============================================================ */
+const XK = 0x4E;
+function xorEncode(s) {
+  return s.split('').map(c => c.charCodeAt(0) ^ XK).join(',');
+}
+function xorDecode(encoded) {
+  return encoded.split(',').map(n => String.fromCharCode(parseInt(n) ^ XK)).join('');
+}
+function checkAnswer(input, encoded) {
+  return input.trim().toLowerCase() === xorDecode(encoded).toLowerCase();
+}
+
+/* ============================================================
+   LEVEL 1 DATA
+   Jawaban di-XOR-encode. Gunakan xorEncode("jawaban") di console untuk generate.
+   Contoh: xorEncode("lubang hitam") → angka-angka
+============================================================ */
+const RIDDLES = [
+  {
+    icon: 'fa-solid fa-atom',
+    q: 'Benda ini selalu lapar tapi tidak pernah makan, semakin banyak yang kamu berikan padanya, semakin cepat ia menghilang. Terbesar di alam semesta, terkecil ada di kalkulator. Apa itu?',
+    // Answer: "lubang" (black hole analogy + zero)
+    // xorEncode("lubang") = ?
+    ans: xorEncode("lubang"),
+    clues: [
+      'Ini bukan makhluk hidup, tapi secara metaforis "memakan" segalanya.',
+      'Ada dua versi: satu ada di galaksi, satu lagi ada di matematika.',
+      'Yang satu terbentuk dari bintang yang mati. Yang satunya lahir dari dibagi dengan dirinya sendiri.',
+      'Yang di galaksi: hitam. Yang di matematika: nol.',
+      'Jawaban versi sains: blackhole. Jawaban versi matematika: 0. Jawaban yang kita minta: satu kata untuk keduanya → LUBANG.'
+    ]
+  },
+  {
+    icon: 'fa-solid fa-fire-flame-curved',
+    q: 'Kamu menaruhnya di meja, ia dingin. Kamu nyalakan api di bawahnya, ia jadi makin tinggi — tapi bukan suhunya. Semakin lama api itu hidup, ia justru semakin pendek. Apa itu?',
+    // Answer: "lilin"
+    ans: xorEncode("lilin"),
+    clues: [
+      'Ini objek fisik yang bisa kamu pegang.',
+      'Ada di meja makan romantis, tapi ini bukan konteks romance ya.',
+      'Ia "tumbuh" dalam arti ketinggian nyala apinya, bukan tubuhnya.',
+      'Justru semakin "hidup", tubuhnya semakin habis.',
+      'Jawabannya: LILIN. Nyalanya tinggi, badannya meleleh.'
+    ]
+  },
+  {
+    icon: 'fa-solid fa-wifi',
+    q: 'Kamu tidak bisa menyentuhnya, tapi ia masuk ke rumahmu setiap hari. Ia tidak butuh pintu. Terkadang ia kuat, terkadang lemah. Ketika ia hilang, semua orang panik. Ia ada di mana-mana tapi tidak terlihat. Manusia modern tidak bisa hidup tanpanya. Apa itu?',
+    // Answer: "sinyal"
+    ans: xorEncode("sinyal"),
+    clues: [
+      'Bukan udara, bukan listrik — tapi mirip keduanya dalam cara ia bergerak.',
+      'Ada indikatornya di pojok kanan atas layar HP kamu.',
+      'Bisa 1 bar, 2 bar, sampai penuh. Atau malah No Service.',
+      'Tanpa ini, WhatsApp-mu jadi bisu.',
+      'Jawabannya: SINYAL. Invisible but unmissable.'
+    ]
+  }
+];
+
+/* ============================================================
+   LEVEL 2 DATA
+============================================================ */
+const L2_PUZZLES = [
+  {
+    title: 'Soal 1: Sambungkan Node',
+    hint: 'Drag <span style="color:var(--accent2)">NODE BIRU</span> ke target. Tapi ada tembok di tengah...',
+    instruction: 'Hint: portal di pojok kanan bisa memindahkan sesuatu.',
+    // Node yang bisa didrag: START (kiri) → harus ke TARGET (kanan bawah)
+    // Tapi ada tembok. Cara: drag START ke PORTAL → teleport ke seberang
+    nodes: [
+      { id:'n1', x:60, y:180, icon:'fa-solid fa-circle-dot', label:'START', draggable:true, isSource:true },
+    ],
+    targets: [
+      { id:'t1', x:500, y:300, icon:'fa-solid fa-circle-dot', label:'END' },
+    ],
+    portals: [
+      { id:'p1', x:300, y:60, icon:'fa-solid fa-rotate', label:'PORTAL IN', pairX:300, pairY:360 },
+      { id:'p2', x:300, y:360, icon:'fa-solid fa-rotate', label:'PORTAL OUT', isOut:true },
+    ],
+    obstacles: [
+      { x:200, y:80, w:20, h:260, label:'WALL' },
+      { x:380, y:80, w:20, h:180, label:'WALL' },
+    ],
+    // Cara menang: drag source ke dekat portal in → node "teleport" ke portal out → lalu drag ke target
+    solution: 'portal' // use portal mechanic
+  },
+  {
+    title: 'Soal 2: Rantai Balik',
+    hint: 'Dua node terisolasi. Drag <span style="color:var(--accent2)">MERAH</span> ke kanan, <span style="color:var(--accent3)">BIRU</span> ke kiri. Tunggu dulu...',
+    instruction: 'Keduanya harus terhubung ke TARGET masing-masing. Tapi targetnya ditukar.',
+    nodes: [
+      { id:'na', x:60,  y:190, icon:'fa-solid fa-bolt',  label:'A', draggable:true, isSource:true, color:'var(--accent3)' },
+      { id:'nb', x:490, y:230, icon:'fa-solid fa-star',  label:'B', draggable:true, color:'var(--accent3)' },
+    ],
+    targets: [
+      { id:'ta', x:490, y:190, icon:'fa-solid fa-bolt',  label:'A-END', forNode:'na' },
+      { id:'tb', x:60,  y:230, icon:'fa-solid fa-star',  label:'B-END', forNode:'nb' },
+    ],
+    portals: [],
+    obstacles: [
+      { x:255, y:0, w:20, h:420, label:'DIVIDER' },
+    ],
+    solution: 'swap'
+    // Cara menang: user harus drag na ke ta DAN nb ke tb
+    // Tapi semua target ada di sisi yang berlawanan
+    // Obstacle di tengah TIDAK menghalangi karena dragging melewati obstacle via SVG line
+    // Jika line melewati divider → node harus diseret ke sisi lain
+    // Trik: klik+drag na cepat melewati divider ke ta
+  }
+];
+
+/* ============================================================
+   LEVEL 3 DATA
+============================================================ */
+const L3_PUZZLES = [
+  {
+    title: 'Soal 1: Konfirmasi Jawaban',
+    hint: 'Klik tombol <span style="color:var(--accent)">BENAR</span> untuk konfirmasi.',
+    instruction: 'Atau... tekan kombinasi tombol keyboard yang tepat.',
+    // Solution: tekan Shift+Enter
+    solution: 'keyboard',
+    comboKeys: ['Shift', 'Enter'],
+    comboLabel: ['⇧ Shift', '↵ Enter'],
+    prompt: 'Tekan ⇧Shift + ↵Enter untuk konfirmasi',
+    trueLabel: 'BENAR',
+    falseLabel: 'SALAH',
+  },
+  {
+    title: 'Soal 2: Tombol Akhir',
+    hint: 'Ada tombol <span style="color:var(--danger)">SALAH</span> di sini. Jangan klik... atau?',
+    instruction: 'Terkadang yang "salah" adalah jawaban yang benar.',
+    // Solution: klik tombol SALAH (decoy)
+    solution: 'decoy',
+    prompt: 'Klik tombol yang kamu rasa salah.',
+    trueLabel: 'KONFIRMASI',
+    falseLabel: 'SALAH — JANGAN KLIK',
+  }
+];
+
+/* ============================================================
+   TAUNT POOL
+============================================================ */
+const TAUNTS = [
+  'Bro... itu jawaban dari mana? Dari mimpi? Dari dalam tanah?',
+  'Astaga. CPU kamu baik-baik saja kan? Soalnya otak kayaknya lagi lag.',
+  'Coba lagi. Ini bukan ujian nasional, tapi tetap aja harusnya bisa.',
+  'Hmm. Menarik. Salah, tapi menarik.',
+  'Plot twist: kamu salah lagi. Bagian ini memang tidak mengejutkan siapapun.',
+  'Kamu tahu nggak, ada tumbuhan yang bisa belajar lebih cepat dari ini.',
+  'Oke jujur ya, ini mulai kasihan. Tapi ayo coba lagi!',
+  'Jawaban itu datangnya dari mana? Dari GPT-1?',
+  'Mesin waktu? Jika ada, tolong mundur dan baca soalnya lebih teliti.',
+  'Percayaan diri tinggi, akurasi rendah. Combo maut.',
+  'Kamu ini lagi speedrun "paling banyak salah" ya?',
+  'Salah terus. Honestly ini sudah art form tersendiri.',
+  'Dedikasi yang luar biasa. Sayangnya bukan ke arah yang benar.',
+  'Einstein bilang definisi kegilaan adalah melakukan hal yang sama berulang dan berharap hasilnya beda. Jadi... ubah strateginya.',
+  'Psst. Baca klu-nya. Gratis.',
+];
+let usedTaunts = [];
+function getRandomTaunt() {
+  if (usedTaunts.length >= TAUNTS.length) usedTaunts = [];
+  const available = TAUNTS.filter((_,i) => !usedTaunts.includes(i));
+  const idx = Math.floor(Math.random() * available.length);
+  const taunt = available[idx];
+  usedTaunts.push(TAUNTS.indexOf(taunt));
+  return taunt;
+}
+
+/* ============================================================
+   SCREEN MANAGEMENT
+============================================================ */
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  setTimeout(() => {
+    document.getElementById(id).classList.add('active');
+  }, 50);
+}
+
+function showToast(msg, type='info', dur=2200) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove('show'), dur);
+}
+
+/* ============================================================
+   GAME START
+============================================================ */
+function startGame() {
+  G.riddleIdx = 0;
+  G.clueUsed = 0;
+  G.totalClues = 0;
+  G.totalAttempts = 0;
+  G.l2Idx = 0;
+  G.l3Idx = 0;
+  loadRiddle(0);
+  showScreen('screen-l1');
+  updateDots('dots-l1', 3, -1);
+}
+
+/* ============================================================
+   LEVEL 1 — RIDDLES
+============================================================ */
+function loadRiddle(idx) {
+  const r = RIDDLES[idx];
+  G.clueUsed = 0;
+
+  document.getElementById('riddle-num').textContent = `SOAL ${idx+1} / 3`;
+  document.getElementById('riddle-icon').innerHTML = `<i class="${r.icon}"></i>`;
+  document.getElementById('riddle-q').textContent = r.q;
+  document.getElementById('riddle-input').value = '';
+  document.getElementById('riddle-input').className = 'riddle-input';
+  document.getElementById('clue-text').className = 'clue-text';
+  document.getElementById('clue-text').textContent = '';
+
+  // reset clue dots
+  const dots = document.querySelectorAll('#clue-dots span');
+  dots.forEach(d => d.classList.remove('used'));
+
+  updateDots('dots-l1', 3, idx);
+}
+
+function checkRiddle() {
+  const input = document.getElementById('riddle-input').value;
+  const el = document.getElementById('riddle-input');
+
+  if (!input.trim()) {
+    showToast('Isi jawaban dulu dong!', 'info');
+    return;
+  }
+
+  if (checkAnswer(input, RIDDLES[G.riddleIdx].ans)) {
+    el.classList.add('correct');
+    showToast('Benar! Lanjut ke soal berikutnya.', 'success');
+    setTimeout(() => {
+      G.riddleIdx++;
+      if (G.riddleIdx < RIDDLES.length) {
+        loadRiddle(G.riddleIdx);
+      } else {
+        updateDots('dots-l1', 3, 99);
+        showTransition('l2', true, 'Level 1 Clear!', 'Tebak-tebakan absurd berhasil kamu taklukkan. Level berikutnya lebih visual.');
+      }
+    }, 800);
+  } else {
+    G.totalAttempts++;
+    el.classList.add('wrong');
+    setTimeout(() => el.classList.remove('wrong'), 500);
+    showToast(getRandomTaunt(), 'error', 3000);
+  }
+}
+
+function showClue() {
+  if (G.clueUsed >= 5) {
+    showToast('Klu sudah habis untuk soal ini.', 'info');
+    return;
+  }
+  const clues = RIDDLES[G.riddleIdx].clues;
+  const clueEl = document.getElementById('clue-text');
+  clueEl.textContent = clues[G.clueUsed];
+  clueEl.className = 'clue-text show';
+
+  const dot = document.querySelectorAll('#clue-dots span')[G.clueUsed];
+  if (dot) dot.classList.add('used');
+
+  G.clueUsed++;
+  G.totalClues++;
+}
+
+/* ============================================================
+   TRANSITION SCREEN
+============================================================ */
+function showTransition(nextLevel, success, title, sub) {
+  G.transTarget = nextLevel;
+  G.transSuccess = success;
+
+  document.getElementById('trans-title').textContent = title;
+  document.getElementById('trans-sub').textContent = sub;
+
+  const iconEl = document.getElementById('trans-icon');
+  const iconI = document.getElementById('trans-icon-i');
+  const tauntBox = document.getElementById('taunt-box');
+  const btn = document.getElementById('trans-btn');
+  const btnLabel = document.getElementById('trans-btn-label');
+
+  if (success) {
+    iconEl.style.borderColor = 'var(--accent)';
+    iconI.className = 'fa-solid fa-check';
+    iconI.style.color = 'var(--accent)';
+    tauntBox.classList.add('hidden');
+    btn.className = 'btn btn-primary';
+    btnLabel.textContent = 'Lanjut';
+  } else {
+    iconEl.style.borderColor = 'var(--danger)';
+    iconI.className = 'fa-solid fa-xmark';
+    iconI.style.color = 'var(--danger)';
+    tauntBox.classList.remove('hidden');
+    tauntBox.textContent = getRandomTaunt();
+    btn.className = 'btn btn-ghost';
+    btnLabel.textContent = 'Coba Lagi';
+  }
+
+  showScreen('screen-transition');
+}
+
+function proceedTransition() {
+  if (G.transTarget === 'l2') {
+    initL2(G.l2Idx);
+    showScreen('screen-l2');
+  } else if (G.transTarget === 'l3') {
+    initL3(G.l3Idx);
+    showScreen('screen-l3');
+  } else if (G.transTarget === 'end') {
+    showEndScreen();
+  }
+}
+
+/* ============================================================
+   UPDATE DOTS
+============================================================ */
+function updateDots(containerId, total, activeIdx) {
+  const container = document.getElementById(containerId);
+  const dots = container.querySelectorAll('span');
+  dots.forEach((d, i) => {
+    d.className = '';
+    if (i < activeIdx) d.classList.add('done');
+    else if (i === activeIdx) d.classList.add('active');
+  });
+}
+
+/* ============================================================
+   LEVEL 2 — SVG CONNECT
+============================================================ */
+let l2State = {
+  dragging: null,
+  dragStartX: 0, dragStartY: 0,
+  nodePositions: {},
+  connected: {},
+  lines: {},
+  portalUsed: false,
+};
+
+function initL2(idx) {
+  const puzzle = L2_PUZZLES[idx];
+  const stage = document.getElementById('l2-stage');
+  const svg = document.getElementById('l2-svg');
+
+  document.getElementById('l2-title').innerHTML = puzzle.title;
+  document.getElementById('l2-hint').innerHTML = puzzle.hint;
+  document.getElementById('l2-instruction').textContent = puzzle.instruction;
+  updateDots('dots-l2', 2, idx);
+
+  // Clear
+  stage.querySelectorAll('.node, .target-zone, .obstacle, .portal').forEach(e => e.remove());
+  svg.innerHTML = '';
+  l2State = { dragging:null, nodePositions:{}, connected:{}, lines:{}, portalUsed:false };
+
+  const rect = stage.getBoundingClientRect();
+
+  // Obstacles
+  puzzle.obstacles.forEach(o => {
+    const el = document.createElement('div');
+    el.className = 'obstacle';
+    el.style.left = o.x + 'px';
+    el.style.top  = o.y + 'px';
+    el.style.width  = o.w + 'px';
+    el.style.height = o.h + 'px';
+    stage.appendChild(el);
+  });
+
+  // Portals
+  puzzle.portals.forEach(p => {
+    const el = document.createElement('div');
+    el.className = 'portal';
+    el.id = p.id;
+    el.style.left = (p.x - 27) + 'px';
+    el.style.top  = (p.y - 27) + 'px';
+    el.innerHTML = `<i class="${p.icon}"></i>`;
+    el.title = p.label;
+    stage.appendChild(el);
+  });
+
+  // Targets
+  puzzle.targets.forEach(t => {
+    const el = document.createElement('div');
+    el.className = 'target-zone';
+    el.id = t.id;
+    el.style.left = (t.x - 27) + 'px';
+    el.style.top  = (t.y - 27) + 'px';
+    el.innerHTML = `<i class="${t.icon}"></i>`;
+    el.dataset.forNode = t.forNode || '';
+    el.dataset.cx = t.x;
+    el.dataset.cy = t.y;
+    stage.appendChild(el);
+    l2State.connected[t.id] = false;
+  });
+
+  // Nodes
+  puzzle.nodes.forEach(n => {
+    const el = document.createElement('div');
+    el.className = 'node' + (n.isSource ? ' source' : '');
+    el.id = n.id;
+    el.style.left = (n.x - 27) + 'px';
+    el.style.top  = (n.y - 27) + 'px';
+    el.innerHTML = `<i class="${n.icon}"></i>`;
+    if (n.color) el.style.color = n.color;
+    el.dataset.nodeId = n.id;
+    el.dataset.cx = n.x;
+    el.dataset.cy = n.y;
+    if (n.draggable) attachDrag(el, stage, puzzle, idx);
+    stage.appendChild(el);
+    l2State.nodePositions[n.id] = { x: n.x, y: n.y };
+  });
+
+  // Draw initial lines (none)
+}
+
+function attachDrag(el, stage, puzzle, pIdx) {
+  let startX, startY, startLeft, startTop;
+
+  function onMouseMove(e) {
+    if (!l2State.dragging) return;
+    const dx = e.clientX - startX;
+    const dy = e.clientY - startY;
+    const rect = stage.getBoundingClientRect();
+    const newLeft = Math.max(0, Math.min(stage.offsetWidth-54, startLeft + dx));
+    const newTop  = Math.max(0, Math.min(stage.offsetHeight-54, startTop  + dy));
+    el.style.left = newLeft + 'px';
+    el.style.top  = newTop  + 'px';
+    const cx = newLeft + 27;
+    const cy = newTop  + 27;
+    l2State.nodePositions[el.id] = { x: cx, y: cy };
+    drawLines(puzzle, pIdx);
+    checkPortal(el, cx, cy, puzzle, stage, pIdx);
+    highlightTargets(el, cx, cy, puzzle);
+  }
+
+  function onMouseUp(e) {
+    if (!l2State.dragging) return;
+    el.classList.remove('dragging');
+    l2State.dragging = null;
+    document.removeEventListener('mousemove', onMouseMove);
+    document.removeEventListener('mouseup', onMouseUp);
+    checkSnap(el, puzzle, pIdx);
+  }
+
+  el.addEventListener('mousedown', e => {
+    e.preventDefault();
+    l2State.dragging = el.id;
+    el.classList.add('dragging');
+    startX = e.clientX;
+    startY = e.clientY;
+    startLeft = parseInt(el.style.left);
+    startTop  = parseInt(el.style.top);
+    document.addEventListener('mousemove', onMouseMove);
+    document.addEventListener('mouseup', onMouseUp);
+  });
+
+  // Touch support
+  el.addEventListener('touchstart', e => {
+    e.preventDefault();
+    const t = e.touches[0];
+    l2State.dragging = el.id;
+    el.classList.add('dragging');
+    startX = t.clientX;
+    startY = t.clientY;
+    startLeft = parseInt(el.style.left);
+    startTop  = parseInt(el.style.top);
+  }, {passive:false});
+
+  el.addEventListener('touchmove', e => {
+    if (!l2State.dragging) return;
+    e.preventDefault();
+    const t = e.touches[0];
+    const dx = t.clientX - startX;
+    const dy = t.clientY - startY;
+    const newLeft = Math.max(0, Math.min(stage.offsetWidth-54,  startLeft + dx));
+    const newTop  = Math.max(0, Math.min(stage.offsetHeight-54, startTop  + dy));
+    el.style.left = newLeft + 'px';
+    el.style.top  = newTop  + 'px';
+    l2State.nodePositions[el.id] = { x: newLeft+27, y: newTop+27 };
+    drawLines(puzzle, pIdx);
+    checkPortal(el, newLeft+27, newTop+27, puzzle, stage, pIdx);
+    highlightTargets(el, newLeft+27, newTop+27, puzzle);
+  }, {passive:false});
+
+  el.addEventListener('touchend', e => {
+    el.classList.remove('dragging');
+    l2State.dragging = null;
+    checkSnap(el, puzzle, pIdx);
+  });
+}
+
+function drawLines(puzzle, pIdx) {
+  const svg = document.getElementById('l2-svg');
+  svg.innerHTML = '';
+
+  // For puzzle 1: draw line from source to current pos
+  if (pIdx === 0) {
+    const src = l2State.nodePositions['n1'];
+    if (src) {
+      const t = puzzle.targets[0];
+      const connected = l2State.connected['t1'];
+      // always draw a dashed line from source toward nearest endpoint
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      const cx1 = src.x + 40, cy1 = src.y;
+      const path_d = connected
+        ? `M ${src.x} ${src.y} Q ${(src.x + t.x)/2} ${(src.y + t.y)/2} ${t.x} ${t.y}`
+        : `M ${src.x} ${src.y} L ${src.x + 40} ${src.y}`;
+      path.setAttribute('d', path_d);
+      path.setAttribute('class', 'wire-path' + (connected ? ' connected' : ''));
+      svg.appendChild(path);
+    }
+  }
+
+  // For puzzle 2: draw lines from each node to their connected target
+  if (pIdx === 1) {
+    ['na','nb'].forEach(nid => {
+      const pos = l2State.nodePositions[nid];
+      if (!pos) return;
+      const targetId = nid === 'na' ? 'ta' : 'tb';
+      const isConn = l2State.connected[targetId];
+      const tEl = document.getElementById(targetId);
+      if (!tEl) return;
+      const tx = parseInt(tEl.dataset.cx);
+      const ty = parseInt(tEl.dataset.cy);
+      const path = document.createElementNS('http://www.w3.org/2000/svg','path');
+      const d = `M ${pos.x} ${pos.y} Q ${(pos.x+tx)/2} ${(pos.y+ty)/2 - 30} ${tx} ${ty}`;
+      path.setAttribute('d', d);
+      path.setAttribute('class', 'wire-path' + (isConn ? ' connected' : ''));
+      svg.appendChild(path);
+    });
+  }
+}
+
+function checkPortal(el, cx, cy, puzzle, stage, pIdx) {
+  if (pIdx !== 0) return;
+  const portalIn = puzzle.portals.find(p => !p.isOut);
+  if (!portalIn || l2State.portalUsed) return;
+  const dist = Math.hypot(cx - portalIn.x, cy - portalIn.y);
+  if (dist < 45) {
+    // Teleport to portal out
+    l2State.portalUsed = true;
+    const portalOut = puzzle.portals.find(p => p.isOut);
+    el.style.left = (portalOut.x - 27) + 'px';
+    el.style.top  = (portalOut.y - 27) + 'px';
+    l2State.nodePositions[el.id] = { x: portalOut.x, y: portalOut.y };
+    showToast('Teleport! Node melewati portal.', 'info');
+    // Visual effect
+    el.style.transition = 'all .3s';
+    setTimeout(() => { el.style.transition = ''; }, 400);
+    drawLines(puzzle, pIdx);
+  }
+}
+
+function highlightTargets(el, cx, cy, puzzle) {
+  puzzle.targets.forEach(t => {
+    const tEl = document.getElementById(t.id);
+    if (!tEl) return;
+    const dist = Math.hypot(cx - t.x, cy - t.y);
+    if (dist < 60) tEl.classList.add('highlight');
+    else tEl.classList.remove('highlight');
+  });
+}
+
+function checkSnap(el, puzzle, pIdx) {
+  const pos = l2State.nodePositions[el.id];
+  let snapped = false;
+
+  puzzle.targets.forEach(t => {
+    const tEl = document.getElementById(t.id);
+    if (!tEl) return;
+    const shouldSnap = !t.forNode || t.forNode === el.id;
+    if (!shouldSnap) return;
+    const dist = Math.hypot(pos.x - t.x, pos.y - t.y);
+    if (dist < 50) {
+      // Snap!
+      el.style.left = (t.x - 27) + 'px';
+      el.style.top  = (t.y - 27) + 'px';
+      l2State.nodePositions[el.id] = { x: t.x, y: t.y };
+      el.classList.add('connected');
+      tEl.classList.add('connected');
+      tEl.classList.remove('highlight');
+      l2State.connected[t.id] = true;
+      snapped = true;
+      showToast('Terhubung!', 'success');
+      drawLines(puzzle, pIdx);
+      checkL2Complete(puzzle, pIdx);
+    }
+  });
+}
+
+function checkL2Complete(puzzle, pIdx) {
+  const allDone = Object.values(l2State.connected).every(v => v);
+  if (allDone) {
+    updateDots('dots-l2', 2, pIdx);
+    setTimeout(() => {
+      if (pIdx < L2_PUZZLES.length - 1) {
+        G.l2Idx++;
+        showTransition('l2', true, 'Koneksi Berhasil!', 'Satu lagi. Jangan panik.');
+      } else {
+        updateDots('dots-l2', 2, 99);
+        showTransition('l3', true, 'Level 2 Selesai!', 'Kamu punya logika spasial yang... lumayan. Level 3 lebih aneh.');
+      }
+    }, 800);
+  }
+}
+
+/* ============================================================
+   LEVEL 3 — ELUSIVE BUTTON
+============================================================ */
+let l3State = {
+  runInterval: null,
+  shiftPressed: false,
+  solved: false,
+  runBtnEl: null,
+  decoyBtnEl: null,
+};
+
+function initL3(idx) {
+  const puzzle = L3_PUZZLES[idx];
+  const stage = document.getElementById('l3-stage');
+  l3State.solved = false;
+  l3State.shiftPressed = false;
+
+  document.getElementById('l3-title').textContent = puzzle.title;
+  document.getElementById('l3-hint').innerHTML = puzzle.hint;
+  document.getElementById('l3-instruction').textContent = puzzle.instruction;
+  updateDots('dots-l3', 2, idx);
+
+  stage.innerHTML = '';
+  clearInterval(l3State.runInterval);
+  document.removeEventListener('keydown', l3State._keyHandler);
+  document.removeEventListener('keyup',  l3State._keyUpHandler);
+
+  if (idx === 0) {
+    initL3P1(stage, puzzle);
+  } else {
+    initL3P2(stage, puzzle);
+  }
+}
+
+/* L3 Puzzle 1: Shift+Enter combo solution */
+function initL3P1(stage, puzzle) {
+  // Running "BENAR" button
+  const runBtn = document.createElement('button');
+  runBtn.className = 'run-btn';
+  runBtn.textContent = puzzle.trueLabel;
+  runBtn.style.left = '100px';
+  runBtn.style.top  = '160px';
+  stage.appendChild(runBtn);
+  l3State.runBtnEl = runBtn;
+
+  // Decoy "SALAH" button (fixed)
+  const decoyBtn = document.createElement('button');
+  decoyBtn.className = 'decoy-btn';
+  decoyBtn.textContent = puzzle.falseLabel;
+  decoyBtn.style.left = '320px';
+  decoyBtn.style.top  = '180px';
+  stage.appendChild(decoyBtn);
+
+  // Combo key indicators
+  const comboWrap = document.createElement('div');
+  comboWrap.className = 'combo-indicator';
+  puzzle.comboLabel.forEach((label, i) => {
+    const key = document.createElement('div');
+    key.className = 'combo-key';
+    key.id = `combo-key-${i}`;
+    key.textContent = label;
+    comboWrap.appendChild(key);
+  });
+  stage.appendChild(comboWrap);
+
+  // Prompt label
+  const prompt = document.createElement('div');
+  prompt.style.cssText = 'position:absolute;bottom:56px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:.72rem;color:var(--muted);white-space:nowrap;';
+  prompt.textContent = puzzle.prompt;
+  stage.appendChild(prompt);
+
+  // Mouse proximity to run btn → run away
+  stage.addEventListener('mousemove', e => {
+    if (l3State.solved) return;
+    const stageRect = stage.getBoundingClientRect();
+    const mx = e.clientX - stageRect.left;
+    const my = e.clientY - stageRect.top;
+    const bx = parseInt(runBtn.style.left) + runBtn.offsetWidth / 2;
+    const by = parseInt(runBtn.style.top)  + runBtn.offsetHeight / 2;
+    const dist = Math.hypot(mx - bx, my - by);
+    if (dist < 90) {
+      teleportBtn(runBtn, stage);
+    }
+  });
+
+  // Keyboard solution
+  let shiftHeld = false;
+  l3State._keyHandler = e => {
+    if (l3State.solved) return;
+    if (e.key === 'Shift') {
+      shiftHeld = true;
+      const k = document.getElementById('combo-key-0');
+      if (k) k.classList.add('pressed');
+    }
+    if (e.key === 'Enter' && shiftHeld) {
+      const k = document.getElementById('combo-key-1');
+      if (k) k.classList.add('pressed');
+      solveL3();
+    }
+  };
+  l3State._keyUpHandler = e => {
+    if (e.key === 'Shift') {
+      shiftHeld = false;
+      const k = document.getElementById('combo-key-0');
+      if (k) k.classList.remove('pressed');
+    }
+  };
+  document.addEventListener('keydown', l3State._keyHandler);
+  document.addEventListener('keyup',   l3State._keyUpHandler);
+}
+
+/* L3 Puzzle 2: Decoy (SALAH) button is the real trigger */
+function initL3P2(stage, puzzle) {
+  // The "KONFIRMASI" button runs away
+  const runBtn = document.createElement('button');
+  runBtn.className = 'run-btn';
+  runBtn.textContent = puzzle.trueLabel;
+  runBtn.style.left = '180px';
+  runBtn.style.top  = '160px';
+  stage.appendChild(runBtn);
+  l3State.runBtnEl = runBtn;
+
+  // Background trigger elements — hidden in corners
+  // Scattered decoration nodes
+  const positions = [
+    {x:30, y:30}, {x:500, y:30}, {x:30, y:330}, {x:500, y:330},
+    {x:260, y:20}, {x:260, y:330},
+  ];
+  positions.forEach((p, i) => {
+    const bg = document.createElement('div');
+    bg.className = 'bg-trigger';
+    bg.style.left = p.x + 'px';
+    bg.style.top  = p.y + 'px';
+    bg.innerHTML = '<i class="fa-solid fa-circle fa-xs"></i>';
+    stage.appendChild(bg);
+  });
+
+  // THE DECOY BUTTON (actually the solution)
+  const decoyBtn = document.createElement('button');
+  decoyBtn.className = 'decoy-btn';
+  decoyBtn.style.cssText = `
+    position:absolute;
+    left:50%;transform:translateX(-50%);
+    bottom:24px;
+    background:rgba(240,74,138,.08);
+    border:1px solid var(--accent3);
+    color:var(--accent3);
+  `;
+  decoyBtn.innerHTML = `<i class="fa-solid fa-ban"></i> ${puzzle.falseLabel}`;
+  stage.appendChild(decoyBtn);
+  l3State.decoyBtnEl = decoyBtn;
+
+  // Decoy btn = actual solution
+  decoyBtn.addEventListener('click', () => {
+    if (!l3State.solved) {
+      // add ripple
+      const r = document.createElement('div');
+      r.className = 'ripple-effect';
+      r.style.left = '50%';
+      r.style.bottom = '30px';
+      stage.appendChild(r);
+      solveL3();
+    }
+  });
+
+  // Prompt
+  const prompt = document.createElement('div');
+  prompt.style.cssText = 'position:absolute;top:16px;left:50%;transform:translateX(-50%);font-family:var(--font-mono);font-size:.72rem;color:var(--muted);white-space:nowrap;text-align:center;';
+  prompt.textContent = puzzle.prompt;
+  stage.appendChild(prompt);
+
+  // Run btn runs from cursor
+  stage.addEventListener('mousemove', e => {
+    if (l3State.solved) return;
+    const stageRect = stage.getBoundingClientRect();
+    const mx = e.clientX - stageRect.left;
+    const my = e.clientY - stageRect.top;
+    const bx = parseInt(runBtn.style.left) + runBtn.offsetWidth / 2;
+    const by = parseInt(runBtn.style.top)  + runBtn.offsetHeight / 2;
+    const dist = Math.hypot(mx - bx, my - by);
+    if (dist < 100) {
+      teleportBtn(runBtn, stage);
+    }
+  });
+}
+
+function teleportBtn(btn, stage) {
+  const maxX = stage.offsetWidth - btn.offsetWidth - 10;
+  const maxY = stage.offsetHeight - btn.offsetHeight - 10;
+  const newX = 10 + Math.random() * maxX;
+  const newY = 10 + Math.random() * (maxY - 70); // avoid bottom strip
+  btn.style.left = newX + 'px';
+  btn.style.top  = newY + 'px';
+}
+
+function solveL3() {
+  if (l3State.solved) return;
+  l3State.solved = true;
+  clearInterval(l3State.runInterval);
+  document.removeEventListener('keydown', l3State._keyHandler);
+  document.removeEventListener('keyup',   l3State._keyUpHandler);
+
+  const stage = document.getElementById('l3-stage');
+  stage.style.borderColor = 'var(--accent)';
+  showToast('Kamu menemukan caranya!', 'success');
+
+  setTimeout(() => {
+    const idx = G.l3Idx;
+    updateDots('dots-l3', 2, idx);
+    if (idx < L3_PUZZLES.length - 1) {
+      G.l3Idx++;
+      showTransition('l3', true, 'Level 3 — Soal 1 Clear!', 'Satu soal lagi. Kali ini lebih menjebak.');
+    } else {
+      updateDots('dots-l3', 2, 99);
+      showTransition('end', true, 'SEMUA LEVEL SELESAI!', 'Kamu berhasil menaklukkan ENIGMA. Mari lihat hasilnya...');
+    }
+  }, 1000);
+}
+
+/* ============================================================
+   END SCREEN
+============================================================ */
+function showEndScreen() {
+  document.getElementById('stat-clues').textContent = G.totalClues;
+  document.getElementById('stat-attempts').textContent = G.totalAttempts;
+  showScreen('screen-end');
+  spawnConfetti();
+}
+
+function spawnConfetti() {
+  const wrap = document.getElementById('confetti-wrap');
+  wrap.innerHTML = '';
+  const colors = ['#c8f04a','#4af0c8','#f04a8a','#f0c84a','#4a8af0','#ffffff'];
+  for (let i = 0; i < 80; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width  = (6 + Math.random() * 8) + 'px';
+    piece.style.height = (6 + Math.random() * 8) + 'px';
+    piece.style.animationDuration = (2 + Math.random() * 3) + 's';
+    piece.style.animationDelay = (Math.random() * 2) + 's';
+    piece.style.borderRadius = Math.random() > .5 ? '50%' : '2px';
+    wrap.appendChild(piece);
+  }
+  // second wave
+  setTimeout(() => spawnConfettiWave(), 2500);
+}
+
+function spawnConfettiWave() {
+  const wrap = document.getElementById('confetti-wrap');
+  const colors = ['#c8f04a','#4af0c8','#f04a8a','#f0c84a'];
+  for (let i = 0; i < 40; i++) {
+    const piece = document.createElement('div');
+    piece.className = 'confetti-piece';
+    piece.style.left = Math.random() * 100 + 'vw';
+    piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+    piece.style.width  = (4 + Math.random() * 6) + 'px';
+    piece.style.height = (4 + Math.random() * 6) + 'px';
+    piece.style.animationDuration = (1.5 + Math.random() * 2) + 's';
+    piece.style.animationDelay = '0s';
+    wrap.appendChild(piece);
+  }
+}
+
+function restartGame() {
+  const wrap = document.getElementById('confetti-wrap');
+  if (wrap) wrap.innerHTML = '';
+  startGame();
+}
+
+function shareScore() {
+  const text = `Saya menyelesaikan ENIGMA Puzzle! ${G.totalAttempts} kali gagal, ${G.totalClues} klu dipakai. Tantang diri kamu! 🧩`;
+  if (navigator.share) {
+    navigator.share({ title:'ENIGMA', text });
+  } else {
+    navigator.clipboard.writeText(text).then(() => {
+      showToast('Teks tersalin ke clipboard!', 'success');
+    });
+  }
+}
+
+/* ============================================================
+   INIT
+============================================================ */
+// Make sure Enter key works for riddle
+document.addEventListener('DOMContentLoaded', () => {
+  // nothing extra needed — handlers are inline
+});
+</script>
+</body>
+</html>
